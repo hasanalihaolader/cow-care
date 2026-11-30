@@ -1,0 +1,97 @@
+[x-cloak] { display: none !important; }
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+input[type='date'] {
+    -webkit-appearance: auto;
+    appearance: auto;
+    min-height: 2.5rem;
+}
+
+input[type='date']::-webkit-calendar-picker-indicator {
+    opacity: 1;
+    cursor: pointer;
+}
+
+@media print {
+    @page {
+        size: A4;
+        margin: 14mm;
+    }
+
+    body {
+        background: #fff;
+        color: #000;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .statement-head h1 {
+        font-size: 28px;
+        line-height: 1.2;
+        font-weight: 500;
+    }
+
+    .statement-head .company {
+        margin-top: 4px;
+        font-weight: 700;
+    }
+
+    .statement-head p {
+        font-size: 13px;
+    }
+
+    .statement-head {
+        margin-bottom: 14px;
+    }
+
+    .statement {
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        overflow: visible !important;
+    }
+
+    .statement table {
+        width: 100%;
+        font-size: 12px;
+        border-collapse: collapse;
+    }
+
+    .statement thead tr {
+        background: #f2f2f2 !important;
+    }
+
+    .statement thead th {
+        color: #000;
+        font-weight: 700;
+    }
+
+    .statement td,
+    .statement th {
+        border: 0 !important;
+        padding: 3px 8px !important;
+        color: #000 !important;
+    }
+
+    .statement tbody tr {
+        background: transparent !important;
+        break-inside: avoid;
+    }
+
+    .statement .opening-row td {
+        font-weight: 700;
+    }
+
+    .statement .total-row td {
+        border-top: 1px solid #000 !important;
+        font-weight: 700;
+    }
+
+    .statement .grand-row td {
+        border-top: 1px solid #000 !important;
+        border-bottom: 3px double #000 !important;
+        font-weight: 700;
+    }
+}

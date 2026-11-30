@@ -1,0 +1,8 @@
+/node_modules
+/tests
+/database/database.sqlite
+/storage/logs
+.phpunit.result.cache
+.env
+.agents
+.aider-desk
