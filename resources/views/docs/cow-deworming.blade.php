@@ -20,8 +20,8 @@
         ['😮', __('Swelling under the jaw (bottle jaw)')],
     ];
     $groups = [
-        [__('Heifer calf (up to 4 months)'), __('Follow the heifer calf plan above: 2 doses in the first month, then one dose every month up to 4 months. After that, follow the adult cow plan.')],
-        [__('Heifer (after 4 months)'), __('After the 4 months of the calf plan, follow the adult cow plan above: one dose every 4 months, A, B, C in turn.')],
+        [__('Calf (up to 9 months)'), __('Follow the calf plan above: one dose at 5 to 7 days, at 3 months and at 6 months.')],
+        [__('Young stock (9 months and older)'), __('Follow the adult cow plan above, with tablet and injections.')],
         [__('Milking cow'), __('Follow the adult cow plan above: one dose every 4 months. Hold the milk for the days written on the label. The injection (round C) is not advised for milk-producing cows, ask the vet.')],
         [__('Dry and pregnant cow'), __('The same adult cow plan, with medicines chosen for pregnancy safety. Better not to give it in the first 3 and last 3 months of pregnancy (farm advice).')],
         [__('Bull and bullock'), __('Same adult cow plan: one dose every 4 months.')],
@@ -168,7 +168,129 @@
                 <p class="mt-3 text-sm text-gray-600">{{ __('The cycle repeats again and again. So deworming the cow and keeping the shed and water clean must go together.') }}</p>
             </div>
 
-            <div id="calf-plan" class="scroll-mt-4 rounded-lg bg-white p-6 shadow-sm transition"
+            <div id="calf-plan" class="scroll-mt-4 rounded-lg bg-white p-6 shadow-sm transition">
+                <h2 class="font-semibold text-lg text-gray-900">{{ Money::digits(++$n) }}. {{ __('Calf deworming plan by month') }} ({{ __('Proposed') }})</h2>
+                <p class="mt-2 text-sm text-gray-700">{{ __('Deworm a calf 3 times: at 5 to 7 days, at 3 months and at 6 months. Start zinc and Amino Vit Plus syrup 3 days after each worm tablet.') }}</p>
+
+                <svg viewBox="0 0 560 130" class="mt-4 w-full" role="img" aria-label="{{ __('Calf deworming plan by month') }}">
+                    <path d="M30 60 H530" stroke="#374151" stroke-width="2"/>
+                    @foreach (range(0, 9, 3) as $m)
+                        <path d="M{{ 30 + $m * 55.5 }} 56 V64" stroke="#374151" stroke-width="1.5"/>
+                        <text x="{{ 30 + $m * 55.5 }}" y="92" text-anchor="middle" font-size="11" fill="#374151">{{ Money::digits($m) }}</text>
+                    @endforeach
+                    @foreach ([[0.2, '#db2777', 'Helmex ×'.Money::digits(1), __('5 to 7 days')], [3, '#2563eb', 'Helmex ×'.Money::digits(2), ''], [6, '#047857', 'LT Vet ×'.Money::digits(1), ''], [9, '#6b7280', __('Adult cow plan'), '']] as [$m, $col, $lab, $sub])
+                        <circle cx="{{ 30 + $m * 55.5 }}" cy="60" r="10" fill="{{ $col }}"/>
+                        <text x="{{ 30 + $m * 55.5 }}" y="64" text-anchor="middle" font-size="10" fill="#fff">💊</text>
+                        <text x="{{ 30 + $m * 55.5 }}" y="38" text-anchor="{{ $m == 9 ? 'end' : 'middle' }}" font-size="10" font-weight="700" fill="{{ $col }}">{{ $lab }}</text>
+                        @if ($sub)<text x="{{ 30 + $m * 55.5 }}" y="108" text-anchor="start" font-size="10" fill="#9d174d">{{ $sub }}</text>@endif
+                    @endforeach
+                    <text x="280" y="124" text-anchor="middle" font-size="11" fill="#6b7280">{{ __('Age in months') }}</text>
+                </svg>
+
+                <div class="mt-4 overflow-x-auto">
+                    <table class="min-w-[720px] w-full text-sm border border-gray-200">
+                        <thead class="bg-gray-50 text-gray-600"><tr>
+                            <th class="px-3 py-2 text-center font-medium">{{ __('Month') }}</th>
+                            <th class="px-3 py-2 text-start font-medium">{{ __('Worm tablet') }}</th>
+                            <th class="px-3 py-2 text-start font-medium">{{ __('Zinc') }}</th>
+                            <th class="px-3 py-2 text-start font-medium">Amino Vit Plus {{ __('syrup') }}</th>
+                            <th class="px-3 py-2 text-start font-medium">{{ __('Liver tonic') }}</th>
+                        </tr></thead>
+                        @foreach ([
+                            [__('Age 5 to 7 days'), 'bg-pink-50', 'Helmex ×'.Money::digits(1), [__('250 ml in total'), __('10 ml morning + 10 ml evening')], [__('200 ml in total'), __('10 ml morning + 10 ml evening')], null],
+                            [Money::digits(3), 'bg-blue-50', 'Helmex ×'.Money::digits(2), [__('500 ml in total'), __('15 ml morning + 15 ml evening')], [__('500 ml in total'), __('15 ml morning + 15 ml evening')], null],
+                            [Money::digits(6), 'bg-green-50', 'LT Vet ×'.Money::digits(1), [__('1 litre in total'), __('25 ml morning + 25 ml evening')], [__('500 ml in total'), __('20 ml morning + 20 ml evening')], [__('200 ml in total'), __('20 ml every morning')]],
+                        ] as [$month, $bg, $tablet, $zinc, $amino, $liver])
+                            <tr class="border-t border-gray-200 align-top {{ $bg }}">
+                                <td class="px-3 py-2 text-center text-lg font-bold text-gray-900">{{ $month }}</td>
+                                <td class="px-3 py-2 font-bold text-gray-900 whitespace-nowrap">{{ $tablet }} {{ __('tablet') }}</td>
+                                @foreach ([$zinc, $amino, $liver] as $cell)
+                                    <td class="px-3 py-2 text-gray-700">@if ($cell)<span class="font-medium text-gray-900">{{ $cell[0] }}</span><span class="block text-xs">{{ $cell[1] }}</span>@else — @endif</td>
+                                @endforeach
+                            </tr>
+                        @endforeach
+                        <tr class="border-t border-gray-200 bg-gray-50">
+                            <td class="px-3 py-2 text-center text-lg font-bold text-gray-900">{{ Money::digits(9) }}+</td>
+                            <td colspan="4" class="px-3 py-2 text-gray-700">{{ __('No longer a calf. Follow the adult cow plan below, with tablet and injections.') }}</td>
+                        </tr>
+                    </table>
+                </div>
+                <p class="mt-3 rounded-md border-s-4 border-red-600 bg-red-50 px-3 py-2 text-sm font-semibold text-red-900">🚨 {{ __('From 9 months a calf is no longer counted as a calf. From 9 months deworm it like a grown cow, with injections and tablets.') }}</p>
+                <p class="mt-3 rounded-md border-s-4 border-red-600 bg-red-50 px-3 py-2 text-sm font-semibold text-red-900">📝 {{ __('Start zinc and Amino Vit Plus syrup together, 3 days after the worm tablet is given.') }}</p>
+                <p class="mt-2 text-xs text-gray-500">{{ __('Liver tonic is only for the 6 month dose.') }}</p>
+
+                <h3 class="mt-5 font-bold text-gray-900">💊 {{ __('Suggested medicines') }}</h3>
+                <div class="mt-2 grid gap-3 sm:grid-cols-2 text-sm">
+                    @foreach ([
+                        ['Helmex', __('Worm tablet'), __('For the calf at 5 to 7 days (1 tablet) and at 3 months (2 tablets). The active ingredient is not checked here, so read the pack.')],
+                        ['LT Vet', __('Worm tablet'), __('For the calf at 6 months (1 tablet). The same tablet is used for the adult cow, 1 for every 40 to 70 kg.')],
+                        [__('Zinc'), __('Syrup'), __('Helps the calf recover after the worm tablet. Give it twice a day, morning and evening.')],
+                        ['Amino Vit Plus', __('Syrup'), __('A vitamin and amino acid syrup. Give it twice a day, morning and evening.')],
+                        [__('Liver tonic'), __('Syrup'), __('Only at the 6 month dose, in the morning. The adult plan uses Hepatolin.')],
+                    ] as [$name, $kind, $why])
+                        <div class="rounded-lg border border-gray-200 p-3"><p class="font-bold text-gray-900">{{ $name }} <span class="ms-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-normal text-gray-600">{{ $kind }}</span></p><p class="mt-1 text-gray-700">{{ $why }}</p></div>
+                    @endforeach
+                </div>
+                <div class="mt-5"
+                x-data="{
+                    w: '',
+                    dose: '',
+                    plan: {
+                        d7: { helmex: 1, lt: 0, zinc: [250, 10], amino: [200, 10], liver: null },
+                        m3: { helmex: 2, lt: 0, zinc: [500, 15], amino: [500, 15], liver: null },
+                        m6: { helmex: 0, lt: 1, zinc: [1000, 25], amino: [500, 20], liver: [200, 20] },
+                    },
+                    get p() { return this.plan[this.dose] || null; },
+                    bn: {{ app()->getLocale() === 'bn' ? 'true' : 'false' }},
+                    bands: [[10, 20, 0.25], [21, 40, 0.5], [41, 75, 1], [76, 150, 2], [151, 225, 3], [226, 300, 4], [301, 375, 5], [376, 450, 6]],
+                    num(v) { const s = String(v); return this.bn ? s.replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]) : s; },
+                    f(v) { return this.num(String(Math.round(v * 10) / 10)); },
+                    get kg() { const n = parseFloat(this.w); return n > 0 ? n : null; },
+                    get band() {
+                        if (!this.kg) return null;
+                        const k = Math.round(this.kg);
+                        const hit = this.bands.find(b => k >= b[0] && k <= b[1]);
+                        return hit ? hit[2] : -1;
+                    },
+                    fraction(v) { return v === 0.25 ? '¼' : v === 0.5 ? '½' : this.num(v); },
+                    syrup(a) { return a ? this.num(a[0]) + ' {{ __('ml') }} (' + this.num(a[1]) + ' + ' + this.num(a[1]) + ')' : '—'; },
+                }">
+                <div class="rounded-lg border-2 border-brand-300 bg-brand-50 p-4 print:hidden">
+                    <h3 class="font-bold text-brand-900">🧮 {{ __('Dose calculator for the calf') }}</h3>
+                    <div class="mt-2 flex flex-wrap items-center gap-3 text-sm">
+                        <label for="old_calf_w" class="text-brand-900">{{ __('Weight of the calf (kg)') }}</label>
+                        <input id="old_calf_w" type="number" min="0" step="0.1" x-model="w" class="w-32 rounded-md border-gray-300" placeholder="{{ __('e.g.') }} 30">
+                        <a href="{{ route('docs.cow-weight') }}" class="text-brand-800 underline">{{ __('How to find a cow\'s weight with a tape') }}</a>
+                        <label for="calf_dose" class="text-brand-900">{{ __('Which dose?') }}</label>
+                        <select id="calf_dose" x-model="dose" class="rounded-md border-gray-300 text-sm">
+                            <option value="">— {{ __('Select') }} —</option>
+                            <option value="d7">{{ __('Age 5 to 7 days') }}</option>
+                            <option value="m3">{{ __('3 months') }}</option>
+                            <option value="m6">{{ __('6 months') }}</option>
+                        </select>
+                    </div>
+                    <table class="mt-3 min-w-full text-sm">
+                        <tr class="border-b border-brand-200"><td class="py-1.5">Peravet Powder</td><td class="py-1.5 text-end font-bold"><span x-text="kg ? f(kg / 5) : '—'"></span> {{ __('gram') }}</td></tr>
+                        <tr class="border-b border-brand-200"><td class="py-1.5">Neotrax Vet {{ __('syrup') }}</td><td class="py-1.5 text-end font-bold"><span x-text="kg ? f(kg * 0.8) : '—'"></span> {{ __('ml') }}</td></tr>
+                        <tr class="border-b border-brand-200"><td class="py-1.5">Benazol Vet 600 mg</td><td class="py-1.5 text-end font-bold"><span x-text="kg ? f(kg / 70) : '—'"></span> {{ __('bolus') }}</td></tr>
+                        <tr class="border-b border-brand-200"><td class="py-1.5">Peraclear 250 mg</td><td class="py-1.5 text-end font-bold"><span x-text="kg ? f(kg / 33) : '—'"></span> {{ __('bolus') }}</td></tr>
+                        <tr class="border-b border-brand-200"><td class="py-1.5">Vermic 10 mg/ml {{ __('injection') }}</td><td class="py-1.5 text-end font-bold"><span x-text="kg ? f(kg / 50) : '—'"></span> {{ __('ml') }}</td></tr>
+                        <tr class="border-b border-brand-200"><td class="py-1.5">Leva Vet 600 mg ({{ __('levamisole') }})</td><td class="py-1.5 text-end font-bold"><span x-text="band === null ? '—' : (band === -1 ? @js(__('Ask the vet')) : fraction(band))"></span> {{ __('bolus') }}</td></tr>
+                        <tr class="border-b border-brand-200"><td class="py-1.5">Helmex</td><td class="py-1.5 text-end font-bold"><span x-text="p ? (p.helmex ? num(p.helmex) : '—') : '—'"></span> {{ __('tablet') }}</td></tr>
+                        <tr class="border-b border-brand-200"><td class="py-1.5">LT Vet</td><td class="py-1.5 text-end font-bold"><span x-text="p ? (p.lt ? num(p.lt) : '—') : '—'"></span> {{ __('tablet') }}</td></tr>
+                        <tr class="border-b border-brand-200"><td class="py-1.5">{{ __('Zinc') }} <span class="text-xs text-brand-800">({{ __('total, morning + evening') }})</span></td><td class="py-1.5 text-end font-bold" x-text="p ? syrup(p.zinc) : '—'"></td></tr>
+                        <tr class="border-b border-brand-200"><td class="py-1.5">Amino Vit Plus {{ __('syrup') }} <span class="text-xs text-brand-800">({{ __('total, morning + evening') }})</span></td><td class="py-1.5 text-end font-bold" x-text="p ? syrup(p.amino) : '—'"></td></tr>
+                        <tr><td class="py-1.5">{{ __('Liver tonic') }} <span class="text-xs text-brand-800">({{ __('total, every morning') }})</span></td><td class="py-1.5 text-end font-bold" x-text="p && p.liver ? (num(p.liver[0]) + ' {{ __('ml') }} (' + num(p.liver[1]) + ')') : '—'"></td></tr>
+                    </table>
+                    <p class="mt-2 text-xs text-brand-900">{{ __('A small calf may need less than one bolus. Ask the vet how to split it, or use the syrup or injection. Never guess the dose.') }}</p>
+                    <p class="mt-2 text-xs text-brand-900">{{ __('These amounts depend on the age, not the weight. Start the syrups 3 days after the worm tablet. Liver tonic is only for the 6 month dose.') }}</p>
+                </div>
+                </div>
+                <p class="mt-3 rounded-md border-s-4 border-amber-500 bg-amber-50 px-3 py-2 text-sm text-amber-900">{{ __('Deworm only a healthy calf: no fever, no diarrhoea, and it drinks milk well. Give the right amount with a syringe and ask the vet if you are not sure.') }}</p>
+            <details class="mt-6 rounded-lg border-2 border-dashed border-gray-400 p-4 print:hidden">
+                <summary class="cursor-pointer font-semibold text-lg text-gray-900">🗂️ {{ __('Another calf plan') }}</summary>
+                <p class="mt-2 text-sm text-gray-600">{{ __('This is a different calf plan with other medicines. Follow one plan for a calf, do not mix them.') }}</p>
+            <div class="mt-4 rounded-lg border border-gray-300 bg-gray-50 p-4"
                 x-data="{
                     w: '',
                     bn: {{ app()->getLocale() === 'bn' ? 'true' : 'false' }},
@@ -184,7 +306,7 @@
                     },
                     fraction(v) { return v === 0.25 ? '¼' : v === 0.5 ? '½' : this.num(v); },
                 }">
-                <h2 class="font-semibold text-lg text-gray-900">{{ Money::digits(++$n) }}. {{ __('Heifer calf plan (bokna bachur)') }}</h2>
+                <h2 class="font-semibold text-lg text-gray-900">{{ __('Heifer calf plan (bokna bachur)') }}</h2>
                 <p class="mt-2 text-sm text-gray-700">{{ __('Give 2 doses in the first month after birth. After that give one dose every month up to 4 months, and change the medicine group every month.') }}</p>
 
                 <svg viewBox="0 0 560 130" class="mt-4 w-full" role="img" aria-label="{{ __('Heifer calf plan (bokna bachur)') }}">
@@ -210,34 +332,59 @@
 
                 <p class="mt-4 text-sm font-semibold text-gray-800">{{ __('Month by month table') }}</p>
                 <div class="mt-1 overflow-x-auto">
-                    <table class="min-w-full text-sm border border-gray-200">
+                    <table class="min-w-[960px] w-full text-sm border border-gray-200">
                         <thead class="bg-gray-50 text-gray-600"><tr>
                             <th class="px-3 py-2 text-center font-medium">{{ __('Month') }}</th>
-                            <th class="px-3 py-2 text-start font-medium">{{ __('Medicine') }}</th>
-                            <th class="px-3 py-2 text-start font-medium">{{ __('Group') }}</th>
+                            <th class="px-3 py-2 text-start font-medium">{{ __('Worm medicine') }}</th>
                             <th class="px-3 py-2 text-start font-medium">{{ __('Dose') }}</th>
                             <th class="px-3 py-2 text-start font-medium">{{ __('When') }}</th>
+                            <th class="px-3 py-2 text-start font-medium">{{ __('Zinc') }}</th>
+                            <th class="px-3 py-2 text-start font-medium">Amino Vit Plus {{ __('syrup') }}</th>
+                            <th class="px-3 py-2 text-start font-medium">{{ __('Liver tonic') }}</th>
                         </tr></thead>
                         @foreach ([
-                            [1, 'Peravet Powder', __('Piperazine'), __('1 gram per 5 kg'), __('Within 7 days of birth'), 'bg-pink-50'],
-                            [1, 'Neotrax Vet '.__('syrup'), __('Levamisole'), __('0.8 ml per 1 kg'), __('20 days after the first dose'), 'bg-pink-50'],
-                            [2, 'Benazol Vet 600 mg '.__('bolus'), __('Albendazole (benzimidazole group)'), __('1 bolus per 70 kg'), __('Once this month'), 'bg-blue-50'],
-                            [3, 'Vermic 10 mg/ml '.__('injection'), __('Ivermectin (a different group)'), __('1 ml per 50 kg, under the skin'), __('Once this month'), 'bg-green-50'],
-                            [4, 'Leva Vet 600 mg '.__('bolus').' '.__('or').' Neotrax Vet '.__('syrup'), __('Levamisole'), __('Bolus by weight band, or 0.8 ml per 1 kg'), __('Once this month'), 'bg-purple-50'],
-                        ] as $i => [$month, $med, $group, $dose, $when, $bg])
-                            <tr class="border-t border-gray-200 {{ $bg }}">
-                                @if ($i === 0 || $month !== [1, 1, 2, 3, 4][$i - 1])
-                                    <td class="px-3 py-2 text-center align-top text-lg font-bold text-gray-900" @if ($month === 1) rowspan="2" @endif>{{ Money::digits($month) }}</td>
+                            [__('Age 5 to 7 days'), 'bg-pink-50', 'Peravet Powder', __('Piperazine'), __('1 gram per 5 kg'), __('Within 7 days of birth')],
+                            [__('Age 5 to 7 days'), 'bg-pink-50', 'Neotrax Vet '.__('syrup'), __('Levamisole'), __('0.8 ml per 1 kg'), __('20 days after the first dose')],
+                            [Money::digits(2), 'bg-blue-50', 'Benazol Vet 600 mg '.__('bolus'), __('Albendazole (benzimidazole group)'), __('1 bolus per 70 kg'), __('Once this month')],
+                            [Money::digits(3), 'bg-green-50', 'Vermic 10 mg/ml '.__('injection'), __('Ivermectin (a different group)'), __('1 ml per 50 kg, under the skin'), __('Once this month')],
+                            [Money::digits(4), 'bg-purple-50', 'Leva Vet 600 mg '.__('bolus').' '.__('or').' Neotrax Vet '.__('syrup'), __('Levamisole'), __('Bolus by weight band, or 0.8 ml per 1 kg'), __('Once this month')],
+                        ] as $i => [$month, $bg, $med, $group, $dose, $when])
+                            @php
+                                $extra = [
+                                    0 => [[__('250 ml in total'), __('10 ml morning + 10 ml evening')], [__('200 ml in total'), __('10 ml morning + 10 ml evening')], null],
+                                    2 => [[__('500 ml in total'), __('15 ml morning + 15 ml evening')], [__('500 ml in total'), __('15 ml morning + 15 ml evening')], null],
+                                ][$i - ($i === 1 ? 1 : 0) ] ?? null;
+                            @endphp
+                            <tr class="border-t border-gray-200 align-top {{ $bg }}">
+                                @if ($i === 0)
+                                    <td rowspan="2" class="px-3 py-2 text-center text-lg font-bold text-gray-900">{{ $month }}</td>
+                                @elseif ($i > 1)
+                                    <td class="px-3 py-2 text-center text-lg font-bold text-gray-900">{{ $month }}</td>
                                 @endif
-                                <td class="px-3 py-2 font-bold text-gray-900">{{ $med }}</td>
-                                <td class="px-3 py-2 text-gray-700">{{ $group }}</td>
+                                <td class="px-3 py-2 font-bold text-gray-900 whitespace-nowrap">{{ $med }}<span class="block text-xs font-normal text-gray-500">{{ $group }}</span></td>
                                 <td class="px-3 py-2 font-medium text-gray-900">{{ $dose }}</td>
                                 <td class="px-3 py-2 text-xs text-gray-600">{{ $when }}</td>
+                                @if ($i === 0)
+                                    @foreach (array_slice($extra, 0, 2) as $cell)
+                                        <td rowspan="2" class="px-3 py-2 text-gray-700"><span class="font-medium text-gray-900">{{ $cell[0] }}</span><span class="block text-xs">{{ $cell[1] }}</span></td>
+                                    @endforeach
+                                @elseif ($i > 1)
+                                    @foreach (array_slice($extra ?? [null, null], 0, 2) as $cell)
+                                        <td class="px-3 py-2 text-gray-700">@if ($cell)<span class="font-medium text-gray-900">{{ $cell[0] }}</span><span class="block text-xs">{{ $cell[1] }}</span>@else<span class="font-medium text-gray-900">{{ __('Always give') }}</span><span class="block text-xs">{{ __('Start 3 days after the dose. Ask the vet for the amount.') }}</span>@endif</td>
+                                    @endforeach
+                                @endif
+                                @if (in_array($i, [1, 4]))
+                                    <td class="px-3 py-2 bg-purple-100 text-purple-900"><span class="font-bold">{{ __('Needed after levamisole') }}</span><span class="block text-xs">{{ __('Start 3 days after the dose. Ask the vet for the amount.') }}</span></td>
+                                @else
+                                    <td class="px-3 py-2 text-gray-700">—</td>
+                                @endif
                             </tr>
                         @endforeach
                     </table>
                 </div>
                 <p class="mt-2 text-xs text-gray-500">{{ __('The group changes every month: benzimidazole, then ivermectin, then levamisole. After month 4 follow the adult cow plan below.') }}</p>
+                <p class="mt-2 rounded-md border-s-4 border-green-600 bg-green-50 px-3 py-2 text-sm text-green-900">💧 {{ __('Zinc and Amino Vit Plus syrup must be given every time, after every worm dose.') }}</p>
+                <p class="mt-2 rounded-md border-s-4 border-purple-500 bg-purple-50 px-3 py-2 text-sm text-purple-900">🌿 {{ __('Whenever levamisole is given (Neotrax Vet or Leva Vet), give liver tonic after it.') }}</p>
 
                 <ol class="mt-4 space-y-3 text-sm">
                     <li class="flex gap-3 rounded-lg border border-pink-200 bg-pink-50 p-3">
@@ -285,26 +432,103 @@
                     {{ __('Albendazole and fenbendazole belong to the same group (benzimidazole). Peraclear can replace Benazol Vet in month 2, but never give both one after the other. Months 3 and 4 move to ivermectin and then levamisole.') }}
                 </p>
 
-                <div class="mt-5 rounded-lg border-2 border-brand-300 bg-brand-50 p-4 print:hidden">
-                    <h3 class="font-bold text-brand-900">🧮 {{ __('Dose calculator for the calf') }}</h3>
+            </div>
+            </details>
+            </div>
+
+            <div id="adult-plan" class="scroll-mt-4 rounded-lg bg-white p-6 shadow-sm transition">
+                <h2 class="font-semibold text-lg text-gray-900">{{ Money::digits(++$n) }}. {{ __('Adult cow plan') }}</h2>
+                <p class="mt-2 text-sm text-gray-700">{{ __('This is the step by step schedule for the adult cow. Count the days from the day the worm tablet is given.') }}</p>
+
+                <svg viewBox="0 0 560 130" class="mt-4 w-full" role="img" aria-label="{{ __('Adult cow plan') }}">
+                    <path d="M30 60 H530" stroke="#374151" stroke-width="2"/>
+                    @foreach (range(9, 21, 3) as $i => $m)
+                        <path d="M{{ 30 + $i * 125 }} 56 V64" stroke="#374151" stroke-width="1.5"/>
+                        <circle cx="{{ 30 + $i * 125 }}" cy="60" r="11" fill="#db2777"/>
+                        <text x="{{ 30 + $i * 125 }}" y="64" text-anchor="middle" font-size="10" fill="#fff">💊</text>
+                        <text x="{{ 30 + $i * 125 }}" y="38" text-anchor="{{ $i === 0 ? 'start' : ($i === 4 ? 'end' : 'middle') }}" font-size="10" font-weight="700" fill="#db2777">{{ $i === 0 ? __('Adult cow plan') : __('Repeat the dose') }}</text>
+                        <text x="{{ 30 + $i * 125 }}" y="86" text-anchor="middle" font-size="11" fill="#374151">{{ Money::digits($m) }}</text>
+                    @endforeach
+                    @foreach ([0, 1, 2, 3] as $i)
+                        <text x="{{ 92 + $i * 125 }}" y="50" text-anchor="middle" font-size="9" fill="#6b7280">{{ __('3 months') }}</text>
+                    @endforeach
+                    <text x="280" y="108" text-anchor="middle" font-size="11" fill="#6b7280">{{ __('Age in months') }}</text>
+                    <text x="280" y="124" text-anchor="middle" font-size="10" fill="#b45309">{{ __('Every dose: LT Vet, then zinc and liver tonic (day 3), Nitronex (day 10), A-Mectin Plus (day 15).') }}</text>
+                </svg>
+
+                <h3 class="mt-4 font-bold text-gray-900">🐄 {{ __('Adult cow') }}</h3>
+                <ol class="mt-2 space-y-3 text-sm">
+                    @foreach ([
+                        [0, __('Day 0'), 'LT Vet ' . __('tablet'), __('1 tablet for every 40 to 70 kg body weight. The tablet clears the worms in the stomach and gut.'), 'border-pink-200 bg-pink-50 text-pink-900', 'bg-pink-600'],
+                        [1, __('From day 3'), __('Liver tonic and zinc'), __('Liver tonic: 500 ml in total, 30 to 50 ml every morning. Zinc: 1 litre in total, 50 ml in the morning and 50 ml in the evening.'), 'border-brand-200 bg-brand-50 text-brand-900', 'bg-brand-600'],
+                        [2, __('Day 10'), 'Nitronex ' . __('injection'), __('1.5 ml for every 50 kg, under the skin. For liver fluke only: give it if the cow has liver fluke, otherwise it is not needed.'), 'border-blue-200 bg-blue-50 text-blue-900', 'bg-blue-600'],
+                        [3, __('Day 15'), 'A-Mectin Plus ' . __('injection'), __('1 ml for every 50 kg, under the skin. Works on inside worms, roundworms of the stomach and gut, lungworms, some blood-sucking worms, lice, mange mites and some flies and other skin parasites.'), 'border-green-200 bg-green-50 text-green-900', 'bg-green-700'],
+                    ] as [$i, $day, $title, $text, $box, $dot])
+                        <li class="flex gap-3 rounded-lg border p-3 {{ $box }}">
+                            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-bold text-white {{ $dot }}">{{ Money::digits($i + 1) }}</span>
+                            <div><p class="font-bold">{{ $day }}: {{ $title }}</p><p>{{ $text }}</p></div>
+                        </li>
+                    @endforeach
+                </ol>
+                <p class="mt-4 rounded-md border-s-4 border-red-600 bg-red-50 px-3 py-2 text-sm font-semibold text-red-900">🚨 {{ __('After a cow is bred (AI or bull), do not give a dewormer in the first 3 months of pregnancy and after 7 months of pregnancy.') }}</p>
+
+                <div class="mt-4 rounded-lg border border-gray-200 p-4 text-sm">
+                    <p class="font-bold text-gray-900">✅ {{ __('What each medicine does') }}</p>
+                    <ul class="mt-2 space-y-3 text-gray-700">
+                        <li><span class="font-bold text-pink-900">💊 LT Vet {{ __('tablet') }}:</span> {{ __('Clears the worms in the stomach and gut.') }}</li>
+                        <li><span class="font-bold text-blue-900">💉 Nitronex {{ __('injection') }}:</span> {{ __('Treats liver fluke. Give it only if the cow has liver fluke, otherwise it is not needed.') }}</li>
+                        <li><span class="font-bold text-green-900">💉 A-Mectin Plus {{ __('injection') }}:</span> {{ __('Works on:') }}
+                            <ul class="mt-1 list-disc ps-5 space-y-0.5">
+                                @foreach ([__('Inside worms'), __('Roundworms of the stomach and gut'), __('Lungworms'), __('Some blood-sucking worms'), __('Lice'), __('Mange mites'), __('Some flies and other skin parasites')] as $target)
+                                    <li>{{ $target }}</li>
+                                @endforeach
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="mt-3 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">
+                    <p class="font-bold">🔍 {{ __('How to know if a cow has liver fluke (for the Nitronex injection)') }}</p>
+                    <ul class="mt-1 list-disc ps-5 space-y-1">
+                        <li>{{ __('The hair from the back up to the head stands up, and the cow looks as if it is cold or shivering.') }}</li>
+                        <li>{{ __('Also look for weakness, pale eyes and gums, swelling under the jaw (bottle jaw) and less milk.') }}</li>
+                        <li>{{ __('If you are not sure, ask the vet. A dung test can confirm liver fluke.') }}</li>
+                    </ul>
+                </div>
+                <ul class="mt-3 list-disc ps-5 space-y-1 text-sm text-gray-700">
+                    <li>{{ __('Repeat the full deworming every 3 months.') }}</li>
+                    <li class="font-medium text-amber-900">{{ __('When you deworm a cow 15 days after calving, give the tablet only. Do not give the injections.') }}</li>
+                    <li>{{ __('Before every dose, check the animal is healthy, as written at the top of this page.') }}</li>
+                </ul>
+
+                <div class="mt-5 rounded-lg border-2 border-brand-300 bg-brand-50 p-4 print:hidden"
+                    x-data="{
+                        w: '',
+                        bn: {{ app()->getLocale() === 'bn' ? 'true' : 'false' }},
+                        num(v) { const s = String(v); return this.bn ? s.replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]) : s; },
+                        f(v) { return this.num(String(Math.round(v * 10) / 10)); },
+                        get kg() { const n = parseFloat(this.w); return n > 0 ? n : null; },
+                    }">
+                    <h3 class="font-bold text-brand-900">🧮 {{ __('Dose calculator for the adult cow') }}</h3>
                     <div class="mt-2 flex flex-wrap items-center gap-3 text-sm">
-                        <label for="calf_w" class="text-brand-900">{{ __('Weight of the calf (kg)') }}</label>
-                        <input id="calf_w" type="number" min="0" step="0.1" x-model="w" class="w-32 rounded-md border-gray-300" placeholder="{{ __('e.g.') }} 30">
+                        <label for="class_adult_w" class="text-brand-900">{{ __('Weight of the cow (kg)') }}</label>
+                        <input id="class_adult_w" type="number" min="0" step="1" x-model="w" class="w-32 rounded-md border-gray-300" placeholder="{{ __('e.g.') }} 350">
                         <a href="{{ route('docs.cow-weight') }}" class="text-brand-800 underline">{{ __('How to find a cow\'s weight with a tape') }}</a>
                     </div>
                     <table class="mt-3 min-w-full text-sm">
-                        <tr class="border-b border-brand-200"><td class="py-1.5">Peravet Powder</td><td class="py-1.5 text-end font-bold"><span x-text="kg ? f(kg / 5) : '—'"></span> {{ __('gram') }}</td></tr>
-                        <tr class="border-b border-brand-200"><td class="py-1.5">Neotrax Vet {{ __('syrup') }}</td><td class="py-1.5 text-end font-bold"><span x-text="kg ? f(kg * 0.8) : '—'"></span> {{ __('ml') }}</td></tr>
-                        <tr class="border-b border-brand-200"><td class="py-1.5">Benazol Vet 600 mg</td><td class="py-1.5 text-end font-bold"><span x-text="kg ? f(kg / 70) : '—'"></span> {{ __('bolus') }}</td></tr>
-                        <tr class="border-b border-brand-200"><td class="py-1.5">Peraclear 250 mg</td><td class="py-1.5 text-end font-bold"><span x-text="kg ? f(kg / 33) : '—'"></span> {{ __('bolus') }}</td></tr>
-                        <tr class="border-b border-brand-200"><td class="py-1.5">Vermic 10 mg/ml {{ __('injection') }}</td><td class="py-1.5 text-end font-bold"><span x-text="kg ? f(kg / 50) : '—'"></span> {{ __('ml') }}</td></tr>
-                        <tr><td class="py-1.5">Leva Vet 600 mg ({{ __('levamisole') }})</td><td class="py-1.5 text-end font-bold"><span x-text="band === null ? '—' : (band === -1 ? @js(__('Ask the vet')) : fraction(band))"></span> {{ __('bolus') }}</td></tr>
+                        <tr class="border-b border-brand-200"><td class="py-1.5">{{ __('Day 0') }} · LT Vet <span class="text-xs text-brand-800">({{ __('1 tablet per 40 to 70 kg') }})</span></td><td class="py-1.5 text-end font-bold"><span x-text="kg ? f(kg / 70) + ' – ' + f(kg / 40) : '—'"></span> {{ __('tablet') }}</td></tr>
+                        <tr class="border-b border-brand-200"><td class="py-1.5">{{ __('From day 3') }} · {{ __('Zinc') }} <span class="text-xs text-brand-800">({{ __('total, morning + evening') }})</span></td><td class="py-1.5 text-end font-bold">{{ Money::digits(1) }} {{ __('litre') }} ({{ Money::digits(50) }} + {{ Money::digits(50) }} {{ __('ml') }})</td></tr>
+                        <tr class="border-b border-brand-200"><td class="py-1.5">{{ __('From day 3') }} · {{ __('Liver tonic') }} <span class="text-xs text-brand-800">({{ __('total, every morning') }})</span></td><td class="py-1.5 text-end font-bold">{{ Money::digits(500) }} {{ __('ml') }} ({{ Money::digits(30) }}/{{ Money::digits(50) }})</td></tr>
+                        <tr class="border-b border-brand-200"><td class="py-1.5">{{ __('Day 10') }} · Nitronex <span class="text-xs text-brand-800">({{ __('only for liver fluke') }})</span></td><td class="py-1.5 text-end font-bold"><span x-text="kg ? f(kg / 50 * 1.5) : '—'"></span> {{ __('ml') }}</td></tr>
+                        <tr><td class="py-1.5">{{ __('Day 15') }} · A-Mectin Plus</td><td class="py-1.5 text-end font-bold"><span x-text="kg ? f(kg / 50) : '—'"></span> {{ __('ml') }}</td></tr>
                     </table>
-                    <p class="mt-2 text-xs text-brand-900">{{ __('A small calf may need less than one bolus. Ask the vet how to split it, or use the syrup or injection. Never guess the dose.') }}</p>
+                    <p class="mt-2 text-xs text-brand-900">{{ __('The tablet count is a range because the page gives 1 tablet for every 40 to 70 kg. Ask the vet which number to give. Both injections go under the skin. After calving, 15 days later, give the tablet only.') }}</p>
                 </div>
-            </div>
 
-            <div id="adult-plan" class="scroll-mt-4 rounded-lg bg-white p-6 shadow-sm transition"
+            <details class="mt-6 rounded-lg border-2 border-dashed border-gray-400 p-4 print:hidden">
+                <summary class="cursor-pointer font-semibold text-lg text-gray-900">🗂️ {{ __('Another adult cow plan') }} (A, B, C)</summary>
+                <p class="mt-2 text-sm text-gray-600">{{ __('This is a different plan with other medicines. Follow one plan for a cow, do not mix them.') }}</p>
+            <div class="mt-4 rounded-lg border border-gray-300 bg-gray-50 p-4"
                 x-data="{
                     w: '',
                     bn: {{ app()->getLocale() === 'bn' ? 'true' : 'false' }},
@@ -327,7 +551,7 @@
                         return -1;
                     },
                 }">
-                <h2 class="font-semibold text-lg text-gray-900">{{ Money::digits(++$n) }}. {{ __('Adult cow plan') }}</h2>
+                <h2 class="font-semibold text-lg text-gray-900">{{ __('Adult cow plan') }}</h2>
                 <p class="mt-2 text-sm text-gray-700">{{ __('This plan uses only medicines that are safe in pregnancy: by the label (Trilev-Vet, Peraclear, A-Mectin Plus Vet) or by your farm note (LT-Vet, Renadex Vet, Double Dex Vet, Vermic Plus). So every cow (open, bred, pregnant or milking) gets the same plan. Give one dose every 4 months in the order A, B, C and then A again, so the medicine changes each time.') }}</p>
 
                 <svg viewBox="0 0 560 120" class="mt-4 w-full" role="img" aria-label="{{ __('Adult cow plan') }}">
@@ -430,8 +654,8 @@
                 <div class="mt-5 rounded-lg border-2 border-brand-300 bg-brand-50 p-4 print:hidden">
                     <h3 class="font-bold text-brand-900">🧮 {{ __('Dose calculator for the adult cow') }}</h3>
                     <div class="mt-2 flex flex-wrap items-center gap-3 text-sm">
-                        <label for="adult_w" class="text-brand-900">{{ __('Weight of the cow (kg)') }}</label>
-                        <input id="adult_w" type="number" min="0" step="1" x-model="w" class="w-32 rounded-md border-gray-300" placeholder="{{ __('e.g.') }} 350">
+                        <label for="old_adult_w" class="text-brand-900">{{ __('Weight of the cow (kg)') }}</label>
+                        <input id="old_adult_w" type="number" min="0" step="1" x-model="w" class="w-32 rounded-md border-gray-300" placeholder="{{ __('e.g.') }} 350">
                         <a href="{{ route('docs.cow-weight') }}" class="text-brand-800 underline">{{ __('How to find a cow\'s weight with a tape') }}</a>
                     </div>
                     <table class="mt-3 min-w-full text-sm">
@@ -442,6 +666,8 @@
                     </table>
                     <p class="mt-2 text-xs text-brand-900">{{ __('The Trilev-Vet and LT-Vet bands stop at 450 kg, so ask the vet for a heavier cow. Renadex Vet only has a dose for 41 to 150 kg on its page, so a heavier cow shows Ask the vet. Double Dex Vet is not checked, so read its pack. For a big cow the number of Peraclear boluses is large, so ask the vet about the liquid.') }}</p>
                 </div>
+            </div>
+            </details>
             </div>
 
             <div class="bg-white p-6 shadow-sm sm:rounded-lg">
@@ -541,6 +767,30 @@
             <div class="bg-white p-6 shadow-sm sm:rounded-lg">
                 <h2 class="font-semibold text-lg text-gray-900">{{ Money::digits(++$n) }}. {{ __('Common medicines') }}</h2>
                 <p class="mt-2 text-sm text-gray-700">{{ __('The medicine is named by its active ingredient. Ask the shop or vet for the product with that ingredient.') }}</p>
+                <h3 class="mt-4 font-bold text-gray-900">📦 {{ __('Medicines used in the plans above') }}</h3>
+                <div class="mt-2 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    @foreach ([
+                        ['helmex-vet', 'Helmex Vet', __('Worm tablet'), __('Albendazole USP. For the calf at 5 to 7 days and at 3 months.')],
+                        ['lt-vet', 'LT-Vet', __('Worm tablet'), __('Levamisole and triclabendazole bolus. For the calf at 6 months and the adult cow.')],
+                        ['nitronex-vet', 'Nitronex Vet', __('Injection'), __('Nitroxynil BP injection, 30 ml. For liver fluke only.')],
+                        ['a-mectin-plus-vet', 'A-Mectin Plus Vet', __('Injection'), __('Ivermectin and clorsulon, 30 ml. Under the skin.')],
+                        ['soluzinc-vet', 'Soluzinc Vet', __('Zinc'), __('Zinc solution, 3 litre pack.')],
+                        ['xinc-b-vet', 'Xinc B Vet', __('Zinc'), __('Zinc and vitamin B complex oral solution, 500 ml.')],
+                        ['aminovit-plus-vet', 'Aminovit Plus Vet', __('Syrup'), __('Nutritional supplement.')],
+                        ['restoliv-vet', 'Restoliv Vet', __('Liver tonic'), __('Liver solution, 1 litre.')],
+                        ['liver-on', 'Liver On', __('Liver tonic'), __('Liver syrup.')],
+                    ] as [$file, $name, $kind, $about])
+                        <div class="overflow-hidden rounded-lg border border-gray-200 break-inside-avoid">
+                            <div class="flex h-44 items-center justify-center bg-white"><img src="{{ asset('images/docs/deworming/'.$file.'.jpg') }}" data-zoom alt="{{ $name }}" class="max-h-44 w-full object-contain" loading="lazy"></div>
+                            <div class="border-t border-gray-100 p-3">
+                                <p class="font-bold text-gray-900">{{ $name }} <span class="ms-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-normal text-gray-600">{{ $kind }}</span></p>
+                                <p class="mt-1 text-sm text-gray-700">{{ $about }}</p>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+                <p class="mt-2 text-xs text-gray-500">{{ __('Brands may look different in your shop. Always match the name and the ingredient on the pack.') }}</p>
+
                 <div class="mt-4 rounded-lg border-2 border-pink-300 bg-pink-50 p-4">
                     <h3 class="font-bold text-pink-900">🤰 {{ __('Pregnant cows and cows being bred') }}</h3>
                     <div class="mt-3 grid gap-3 sm:grid-cols-3 text-sm">
@@ -652,7 +902,7 @@
                 if (!(n >= 0) || this.age === '') return null;
                 return this.unit === 'years' ? n * 12 : n;
             },
-            get target() { return this.months === null ? null : (this.months <= 4 ? 'calf-plan' : 'adult-plan'); },
+            get target() { return this.months === null ? null : (this.months < 9 ? 'calf-plan' : 'adult-plan'); },
             go() {
                 if (!this.target) return;
                 const id = this.target;
@@ -709,8 +959,7 @@
                 </div>
 
                 <div x-show="target" x-cloak class="rounded-lg p-3 text-sm" :class="target === 'calf-plan' ? 'bg-pink-50 text-pink-900' : 'bg-blue-50 text-blue-900'">
-                    <p class="font-bold" x-text="target === 'calf-plan' ? @js('🐮 '.__('Heifer calf plan (up to 4 months)')) : @js('🐄 '.__('Adult cow plan (after 4 months)'))"></p>
-                    <p class="mt-1" x-show="cow && target === 'calf-plan' && cow.gender === 'male'" x-cloak>{{ __('This calf plan is written for heifer calves (bokna bachur). Ask the vet about a bull calf.') }}</p>
+                    <p class="font-bold" x-text="target === 'calf-plan' ? @js('🐮 '.__('Calf plan (up to 9 months)')) : @js('🐄 '.__('Adult cow plan (9 months and older)'))"></p>
                 </div>
             </div>
 

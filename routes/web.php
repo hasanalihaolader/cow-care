@@ -41,6 +41,8 @@ Route::middleware('auth')->group(function () {
     Route::view('/docs/cow-concentrate', 'docs.cow-concentrate')->name('docs.cow-concentrate');
     Route::view('/docs/cow-feed', 'docs.cow-feed')->name('docs.cow-feed');
     Route::view('/docs/farm-flies', 'docs.farm-flies')->name('docs.farm-flies');
+    Route::view('/docs/dairy-farm', 'docs.dairy-farm')->name('docs.dairy-farm');
+    Route::view('/docs/farm-biosecurity', 'docs.farm-biosecurity')->name('docs.farm-biosecurity');
 
     Route::resource('cows', CowController::class);
     Route::post('cows/{cow}/photo', [CowPhotoController::class, 'store'])->name('cows.photo.store');

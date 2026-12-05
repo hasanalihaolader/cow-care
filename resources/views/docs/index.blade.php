@@ -61,6 +61,16 @@
                     <h3 class="mt-4 font-semibold text-gray-900">{{ __('Make concentrate feed (dana) on the farm') }}</h3>
                     <p class="mt-1 text-sm text-gray-600">{{ __('Concentrate feed (dana): a recipe for 10 kg and how to mix it.') }}</p>
                 </a>
+                <a href="{{ route('docs.dairy-farm') }}" class="bg-white p-6 shadow-sm sm:rounded-lg hover:ring-2 hover:ring-brand-400">
+                    <div class="h-24 flex items-center justify-center text-5xl">🏠</div>
+                    <h3 class="mt-4 font-semibold text-gray-900">{{ __('Build a dairy farm to the right size') }}</h3>
+                    <p class="mt-1 text-sm text-gray-600">{{ __('Place, direction, stall, manger, lanes, roof, floor and drain sizes.') }}</p>
+                </a>
+                <a href="{{ route('docs.farm-biosecurity') }}" class="bg-white p-6 shadow-sm sm:rounded-lg hover:ring-2 hover:ring-brand-400">
+                    <div class="h-24 flex items-center justify-center text-5xl">🛡️</div>
+                    <h3 class="mt-4 font-semibold text-gray-900">{{ __('Farm cleanliness and biosecurity') }}</h3>
+                    <p class="mt-1 text-sm text-gray-600">{{ __('Keep the farm clean, quarantine new cattle, and control visitors.') }}</p>
+                </a>
             </div>
         </div>
     </div>
